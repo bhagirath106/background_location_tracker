@@ -65,9 +65,6 @@ class HomePage extends StatelessWidget {
                                 context.read<LocationBloc>().add(
                                   StopTracking(),
                                 );
-                                context.read<LocationBloc>().add(
-                                  LoadLocations(),
-                                );
                               },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.red,

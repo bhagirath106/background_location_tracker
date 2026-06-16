@@ -11,11 +11,11 @@ class LocationModel extends LocationData {
 
   factory LocationModel.fromMap(Map<String, dynamic> map) {
     return LocationModel(
-      id: map['id'],
-      latitude: map['latitude'],
-      longitude: map['longitude'],
-      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp']),
-      accuracy: map['accuracy'],
+      id: map['id'] as int?,
+      latitude: (map['latitude'] as num).toDouble(),
+      longitude: (map['longitude'] as num).toDouble(),
+      timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int),
+      accuracy: (map['accuracy'] as num).toDouble(),
     );
   }
 

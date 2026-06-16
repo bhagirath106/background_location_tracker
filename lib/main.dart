@@ -12,25 +12,42 @@ import 'features/location_tracker/presentation/bloc/location_event.dart';
 import 'features/location_tracker/presentation/pages/home_page.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    debugPrint('Main: Widgets initialized');
 
-  // Initialize Background Service
-  await initializeService();
+    // Setup Dependency Injection
+    final localDataSource = LocationLocalDataSourceImpl();
+    final batteryDataSource = BatteryRemoteDataSourceImpl();
+    final repository = LocationRepositoryImpl(
+      localDataSource: localDataSource,
+      batteryDataSource: batteryDataSource,
+    );
 
-  // Setup Dependency Injection (Manual for simplicity, but following SOLID)
-  final localDataSource = LocationLocalDataSourceImpl();
-  final batteryDataSource = BatteryRemoteDataSourceImpl();
-  final repository = LocationRepositoryImpl(
-    localDataSource: localDataSource,
-    batteryDataSource: batteryDataSource,
-  );
+    final getAllLocations = GetAllLocations(repository);
+    final getBatteryLevel = GetBatteryLevel(repository);
 
-  final getAllLocations = GetAllLocations(repository);
-  final getBatteryLevel = GetBatteryLevel(repository);
+    debugPrint('Main: Running MyApp');
+    runApp(
+      MyApp(getAllLocations: getAllLocations, getBatteryLevel: getBatteryLevel),
+    );
 
-  runApp(
-    MyApp(getAllLocations: getAllLocations, getBatteryLevel: getBatteryLevel),
-  );
+    // Initialize Background Service AFTER runApp to avoid blocking splash screen
+    _initializeBackgroundService();
+  } catch (e, stack) {
+    debugPrint('Main: Critical error: $e');
+    debugPrint(stack.toString());
+  }
+}
+
+Future<void> _initializeBackgroundService() async {
+  try {
+    debugPrint('Main: Initializing Background Service in background...');
+    await initializeService();
+    debugPrint('Main: Background Service initialization attempt finished');
+  } catch (e) {
+    debugPrint('Main: Error initializing background service: $e');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -51,6 +68,7 @@ class MyApp extends StatelessWidget {
         getBatteryLevel: getBatteryLevel,
       )..add(LoadLocations()),
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: 'Background Location Tracker',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
